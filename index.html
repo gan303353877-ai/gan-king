@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英语语法与单词学习站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e6f7ff 0%, #f0f8ff 30%, #fefefe 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* 水印样式 */
+        .watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.28);
+            text-align: right;
+            z-index: 100;
+            transform: rotate(-15deg);
+            opacity: 0.7;
+            letter-spacing: 1px;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* 顶部标题栏 */
+        header {
+            background: linear-gradient(90deg, #1a365d, #2c5282);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            text-align: center;
+        }
+        header h1 {
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            letter-spacing: 2px;
+        }
+        header p {
+            margin-top: 6px;
+            font-size: 1.05rem;
+            opacity: 0.9;
+            letter-spacing: 1px;
+        }
+
+        /* 搜索框区域 */
+        .search-container {
+            max-width: 800px;
+            margin: 0 auto 30px;
+            text-align: center;
+        }
+        .search-box {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            max-width: 600px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 15px 60px 15px 22px;
+            font-size: 1.15rem;
+            border: 3px solid #4299e1;
+            border-radius: 50px;
+            outline: none;
+            transition: all 0.3s;
+            box-shadow: 0 4px 14px rgba(66, 153, 225, 0.18);
+            background: white;
+        }
+        .search-box input:focus {
+            border-color: #2d5d8d;
+            box-shadow: 0 0 20px rgba(66, 153, 225, 0.35);
+        }
+        .search-box button {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #4299e1;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .search-box button:hover {
+            background: #2d5d8d;
+            transform: translateY(-50%) scale(1.08);
+            box-shadow: 0 4px 12px rgba(44, 82, 130, 0.35);
+        }
+        .search-hint {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #666;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+        }
+        .search-hint span {
+            color: #555;
+        }
+        .search-hint .hint-tag {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #2c5282;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #bbdefb;
+            user-select: none;
+        }
+        .search-hint .hint-tag:hover {
+            background: #4299e1;
+            color: white;
+            border-color: #4299e1;
+        }
+
+        /* 结果区域 */
+        .results {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 36px rgba(0, 0, 0, 0.13);
+            padding: 30px;
+            transition: all 0.4s;
+            animation: fadeSlideIn 0.45s ease-out;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .section-title {
+            font-size: 1.7rem;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #4299e1;
+            color: #2c5282;
+            display: flex;
+            align-items: center;
+        }
+        .section-title::before {
+            content: "";
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #4299e1;
+            border-radius: 50%;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        /* 知识点块 */
+        .knowledge-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 5px solid;
+            transition: all 0.3s;
+        }
+        .knowledge-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.09);
+        }
+        .knowledge-item:nth-child(1) {
+            border-left-color: #ff6b6b;
+        }
+        .knowledge-item:nth-child(2) {
+            border-left-color: #4ecdc4;
+        }
+        .knowledge-item:nth-child(3) {
+            border-left-color: #45aaf2;
+        }
+        .knowledge-item:nth-child(4) {
+            border-left-color: #a5d8ff;
+        }
+        .knowledge-item:nth-child(5) {
+            border-left-color: #d4e6f1;
+        }
+        .knowledge-item h3 {
+            color: #2c5282;
+            font-size: 1.45rem;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+        }
+        .knowledge-item h3::before {
+            content: "💡";
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+        .explanation {
+            background: #fff8e6;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ffe082;
+        }
+        .explanation h4 {
+            color: #e65100;
+            margin-bottom: 6px;
+        }
+        .examples {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #c8e6c9;
+        }
+        .examples h4 {
+            color: #2e7d32;
+            margin-bottom: 6px;
+        }
+        .example {
+            margin-bottom: 10px;
+            padding-left: 12px;
+            border-left: 3px solid #4caf50;
+            font-size: 0.98rem;
+            color: #444;
+        }
+
+        /* 高频考点总结 */
+        .high-frequency {
+            background: #e3f2fd;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 2px solid #90caf9;
+        }
+        .high-frequency h3 {
+            color: #1a237e;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .high-frequency ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .high-frequency li {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #42a5f5;
+            font-size: 0.96rem;
+        }
+
+        /* 中考易错点提示 */
+        .exam-mistakes {
+            background: #ffebee;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 2px solid #f44336;
+        }
+        .exam-mistakes h3 {
+            color: #b71c1c;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .exam-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #e53935;
+        }
+        .exam-item h4 {
+            color: #d32f2f;
+            margin-bottom: 8px;
+        }
+        .exam-item p {
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+        .exam-item ul {
+            padding-left: 20px;
+            margin-bottom: 6px;
+        }
+        .exam-item ul li {
+            font-size: 0.93rem;
+            color: #555;
+        }
+
+        /* 练习题区域 */
+        .practice {
+            background: #e8f5e9;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .practice h3 {
+            color: #2e7d32;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+        .questions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+        .question {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+            border: 1px solid #c8e6c9;
+            text-align: left;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .question h4 {
+            color: #1b5e20;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+        .options {
+            margin: 10px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .option {
+            padding: 10px 14px;
+            background: #f0f4f8;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid #d0d0d0;
+            font-size: 0.98rem;
+            user-select: none;
+            position: relative;
+        }
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #42a5f5;
+            transform: translateX(3px);
+        }
+        .option.correct-choice {
+            background: #c8e6c9 !important;
+            border-color: #4caf50 !important;
+            color: #1b5e20;
+            font-weight: 600;
+        }
+        .option.wrong-choice {
+            background: #ffcdd2 !important;
+            border-color: #e53935 !important;
+            color: #b71c1c;
+            font-weight: 600;
+        }
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.85;
+        }
+        .feedback {
+            margin-top: 10px;
+            padding: 12px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            display: none;
+            font-style: italic;
+            color: #2e7d32;
+            font-size: 0.95rem;
+            border: 1px solid #c8e6c9;
+        }
+        .feedback.error-feedback {
+            background: #ffebee;
+            color: #b71c1c;
+            border-color: #ffcdd2;
+        }
+        .retry-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 16px;
+            background: #fff;
+            color: #2c5282;
+            border: 2px solid #4299e1;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .retry-btn:hover {
+            background: #4299e1;
+            color: white;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+        .btn:hover {
+            background: #2d5d8d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(44, 82, 130, 0.3);
+        }
+        .no-result {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+        }
+        .no-result .available-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        .no-result .available-tags span {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #2c5282;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            border: 1px solid #bbdefb;
+            transition: all 0.2s;
+        }
+        .no-result .available-tags span:hover {
+            background: #4299e1;
+            color: white;
+            border-color: #4299e1;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.7rem;
+            }
+            header p {
+                font-size: 0.9rem;
+            }
+            .search-box input {
+                padding: 13px 50px 13px 16px;
+                font-size: 1rem;
+            }
+            .search-box button {
+                width: 36px;
+                height: 36px;
+                right: 6px;
+                font-size: 1.1rem;
+            }
+            .questions {
+                grid-template-columns: 1fr;
+            }
+            .results {
+                padding: 18px;
+                border-radius: 14px;
+            }
+            .section-title {
+                font-size: 1.35rem;
+            }
+            .knowledge-item h3 {
+                font-size: 1.2rem;
+            }
+            .watermark {
+                font-size: 11px;
+                bottom: 10px;
+                right: 10px;
+            }
+            .search-hint {
+                font-size: 0.78rem;
+                gap: 5px;
+            }
+            .search-hint .hint-tag {
+                padding: 3px 9px;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="watermark">作者：深河中学甘皇子</div>
+
+    <header>
+        <h1>📚 英语语法与单词学习站</h1>
+        <p>专为初中生设计的高效学习平台，轻松掌握英语知识点！</p>
+    </header>
+
+    <div class="search-container">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="输入关键词（如：一般现在时、look after、现在完成时）">
+            <button id="searchBtn" title="搜索">🔍</button>
+        </div>
+        <div class="search-hint">
+            <span>🔥热门搜索：</span>
+            <span class="hint-tag" data-keyword="一般现在时">一般现在时</span>
+            <span class="hint-tag" data-keyword="一般过去时">一般过去时</span>
+            <span class="hint-tag" data-keyword="现在进行时">现在进行时</span>
+            <span class="hint-tag" data-keyword="现在完成时">现在完成时</span>
+            <span class="hint-tag" data-keyword="形容词比较级">形容词比较级</span>
+            <span class="hint-tag" data-keyword="look after">look after</span>
+        </div>
+    </div>
+
+    <div class="results" id="results" style="display: none;">
+        <div class="section-title">📖 英语知识点详解</div>
+        <div id="knowledgeContent"></div>
+
+        <div class="section-title">⭐ 高频考点总结</div>
+        <div id="highFrequencyContent"></div>
+
+        <div class="section-title">⚠️ 中考易错点提示</div>
+        <div id="examMistakesContent"></div>
+
+        <div class="section-title">✍️ 巩固训练（3道题）</div>
+        <div id="practiceContent"></div>
+    </div>
+
+    <script>
+        // ==================== 知识点数据库 ====================
+        const knowledgeBase = {
+            "一般现在时": {
+                explanation: "用于描述<strong>习惯性动作、普遍真理</strong>或<strong>现在的状态</strong>。动词用原形（第三人称单数加s/es）。否定句用doesn't，疑问句用do/does。",
+                examples: [
+                    "I <strong>play</strong> football every Saturday. (我每周六踢足球)",
+                    "She <strong>reads</strong> books in the library. (她在图书馆读书)",
+                    "The sun <strong>rises</strong> in the east. (太阳从东方升起 — 普遍真理)",
+                    "He <strong>doesn't like</strong> coffee. (他不喜欢咖啡 — 否定句)",
+                    "<strong>Do</strong> you <strong>go</strong> to school by bus? (你坐公交车上学吗？ — 疑问句)"
+                ],
+                color: "#ff6b6b"
+            },
+            "一般过去时": {
+                explanation: "用于描述<strong>过去发生并已完成的动作</strong>。动词用过去式（规则动词加ed，不规则动词需特殊记忆）。否定句用didn't + 动词原形，疑问句用Did + 主语 + 动词原形。",
+                examples: [
+                    "I <strong>watched</strong> a movie last night. (我昨晚看了一部电影)",
+                    "She <strong>visited</strong> her grandparents yesterday. (她昨天看望了祖父母)",
+                    "He <strong>didn't finish</strong> his homework. (他没完成作业)",
+                    "<strong>Did</strong> you <strong>go</strong> to the park? (你去公园了吗？)",
+                    "They <strong>played</strong> football in 2020. (他们在2020年踢足球)"
+                ],
+                color: "#4ecdc4"
+            },
+            "现在进行时": {
+                explanation: "用于描述<strong>此刻正在发生的动作</strong>或<strong>现阶段持续的动作</strong>。结构：be动词（am/is/are）+ 动词-ing。否定句在be动词后加not，疑问句将be动词提前。",
+                examples: [
+                    "I <strong>am studying</strong> English now. (我正在学英语)",
+                    "She <strong>is cooking</strong> dinner. (她正在做晚饭)",
+                    "They <strong>are playing</strong> basketball. (他们正在打篮球)",
+                    "He <strong>isn't watching</strong> TV. (他没在看电视)",
+                    "<strong>Are</strong> you <strong>listening</strong> to music? (你在听音乐吗？)"
+                ],
+                color: "#45aaf2"
+            },
+            "一般将来时": {
+                explanation: "用于描述<strong>将来要发生的动作或计划</strong>。常用will + 动词原形，或be going to + 动词原形。will表示临时决定，be going to表示事先计划。",
+                examples: [
+                    "I <strong>will visit</strong> my friend tomorrow. (我明天会拜访朋友)",
+                    "She <strong>is going to study</strong> abroad next year. (她打算明年出国学习)",
+                    "They <strong>will have</strong> a picnic this weekend. (他们这周末要野餐)",
+                    "He <strong>won't come</strong> to the party. (他不会来参加派对)",
+                    "<strong>Are</strong> you <strong>going to buy</strong> a new phone? (你打算买新手机吗？)"
+                ],
+                color: "#a5d8ff"
+            },
+            "现在完成时": {
+                explanation: "用于描述<strong>过去发生的动作对现在造成的影响</strong>，或<strong>从过去持续到现在的动作</strong>。结构：have/has + 过去分词。常见时间状语：already, yet, ever, never, since, for。",
+                examples: [
+                    "I <strong>have finished</strong> my homework. (我已经完成了作业 — 对现在有影响)",
+                    "She <strong>has lived</strong> here since 2018. (她从2018年起住在这里 — 持续至今)",
+                    "They <strong>have never been</strong> to Beijing. (他们从未去过北京)",
+                    "<strong>Have</strong> you <strong>seen</strong> this movie yet? (你看过这部电影了吗？)",
+                    "He <strong>hasn't eaten</strong> lunch yet. (他还没吃午饭)"
+                ],
+                color: "#ff9f43"
+            },
+            "形容词比较级": {
+                explanation: "用于<strong>比较两个人或事物的差异</strong>。规则：单音节词加-er，多音节词前加more。不规则变化需特殊记忆（如good→better）。句型：A + be + 比较级 + than + B。",
+                examples: [
+                    "She is <strong>taller than</strong> her sister. (她比她妹妹高)",
+                    "This book is <strong>more interesting than</strong> that one. (这本书比那本更有趣)",
+                    "My bike is <strong>better than</strong> yours. (我的自行车比你的好 — 不规则)",
+                    "He runs <strong>faster than</strong> me. (他跑得比我快)",
+                    "The weather is <strong>worse today than</strong> yesterday. (今天天气比昨天差)"
+                ],
+                color: "#a29bfe"
+            },
+            "及物动词与不及物动词": {
+                explanation: "及物动词（transitive verb）后<strong>需接宾语</strong>，不及物动词（intransitive verb）后<strong>不接宾语</strong>。有些动词可作及物或不及物，需结合语境判断。",
+                examples: [
+                    "She <strong>reads</strong> a book. (及物：read + 宾语book)",
+                    "He <strong>sleeps</strong> well. (不及物：sleep无宾语)",
+                    "I <strong>like</strong> apples. (及物：like + 宾语apples)",
+                    "They <strong>dance</strong> beautifully. (不及物：dance无宾语)",
+                    "You must <strong>finish</strong> your homework. (及物：finish + 宾语homework)"
+                ],
+                color: "#d4e6f1"
+            },
+            "look after": {
+                explanation: "短语动词，意为<strong>「照顾、照看」</strong>。after是介词，不可省略。常用于照顾家人、宠物、植物等。",
+                examples: [
+                    "She <strong>looks after</strong> her little brother. (她照顾她的弟弟)",
+                    "I <strong>look after</strong> my pet dog. (我照顾我的宠物狗)",
+                    "He <strong>looks after</strong> his elderly parents. (他照顾年迈的父母)",
+                    "Don't forget to <strong>look after</strong> the plants. (别忘了照顾植物)",
+                    "We <strong>look after</strong> each other in school. (我们在学校互相照顾)"
+                ],
+                color: "#ffe6e6"
+            },
+            "give up": {
+                explanation: "短语动词，意为<strong>「放弃」</strong>。up是副词，give up可连用也可分开（如give it up）。常用于表示停止尝试或戒掉习惯。",
+                examples: [
+                    "He <strong>gave up</strong> smoking last year. (他去年戒烟了)",
+                    "Don't <strong>give up</strong> on your dreams. (不要放弃你的梦想)",
+                    "She <strong>gave up</strong> the job because of health issues. (她因健康问题放弃了工作)",
+                    "I will never <strong>give up</strong> learning English. (我永远不会放弃学英语)",
+                    "They <strong>gave up</strong> the game after losing. (他们输掉后放弃了比赛)"
+                ],
+                color: "#ffcc80"
+            }
+        };
+
+        // ==================== 高频考点总结数据 ====================
+        const highFrequency = {
+            "一般现在时": [
+                "主谓一致：I/you/we/they用动词原形；he/she/it用动词+s/es",
+                "时间状语：always, usually, often, every day, sometimes, never",
+                "常见错误：第三人称单数漏掉s（如：She go ❌ → She goes ✅）",
+                "否定句：don't/doesn't + 动词原形（doesn't用于he/she/it）",
+                "疑问句：Do/Does + 主语 + 动词原形？（Does用于he/she/it）"
+            ],
+            "一般过去时": [
+                "规则动词：加ed（如：walk → walked）；以e结尾加d（如：love → loved）",
+                "不规则动词：需牢记（如：go → went, eat → ate, see → saw）",
+                "时间状语：yesterday, last week, in 2020, ago, just now",
+                "否定句：didn't + 动词原形（注意动词恢复原形！）",
+                "疑问句：Did + 主语 + 动词原形？"
+            ],
+            "现在进行时": [
+                "结构：be动词（am/is/are）+ 动词-ing",
+                "时间状语：now, at the moment, right now, Look!, Listen!",
+                "动词-ing变化：直接加ing；以e结尾去e加ing；重读闭音节双写末尾字母加ing",
+                "常见错误：漏掉be动词（如：I studying ❌ → I am studying ✅）",
+                "否定句：be + not + 动词-ing；疑问句：Be + 主语 + 动词-ing？"
+            ],
+            "现在完成时": [
+                "结构：have/has + 过去分词（has用于第三人称单数）",
+                "时间状语：already, yet, ever, never, since + 时间点, for + 时间段",
+                "与一般过去时的区别：现在完成时强调对现在的影响；一般过去时只陈述过去事实",
+                "常见错误：混淆过去式和过去分词（如：eat-ate-eaten, go-went-gone）",
+                "since vs for：since + 时间点（since 2020）；for + 时间段（for 3 years）"
+            ],
+            "形容词比较级": [
+                "规则变化：单音节加-er（tall→taller）；多音节加more（beautiful→more beautiful）",
+                "不规则变化：good→better, bad→worse, many/much→more, little→less, far→farther",
+                "句型：A + be + 比较级 + than + B",
+                "常见错误：双重比较（more taller ❌ → taller ✅）",
+                "much/far/a lot + 比较级 表示「…得多」（much better 好得多）"
+            ],
+            "及物动词与不及物动词": [
+                "及物动词后必须有宾语；不及物动词后不能直接跟宾语",
+                "常见及物动词：like, love, hate, want, need, finish, enjoy",
+                "常见不及物动词：sleep, laugh, cry, arrive, happen, die",
+                "部分动词可及物也可不及物：read, write, eat, sing, dance",
+                "不及物动词接宾语需加介词：arrive at, listen to, look at"
+            ],
+            "look after": [
+                "固定搭配：look after = take care of（照顾）",
+                "常见错误：漏掉after（look the baby ❌ → look after the baby ✅）",
+                "可用于各种时态：looks after, looked after, is looking after",
+                "同义短语：care for, attend to（较正式）",
+                "中考常考：与look for（寻找）、look up（查阅）的区别"
+            ],
+            "give up": [
+                "give up + 名词/动词-ing：give up smoking（戒烟）",
+                "代词需放中间：give it up（放弃它）✅；give up it ❌",
+                "同义表达：quit, stop, abandon",
+                "中考常考：与give away（赠送）、give in（屈服）的区别",
+                "否定形式：don't give up / never give up（永不放弃）"
+            ]
+        };
+
+        // ==================== 中考易错点数据 ====================
+        const examMistakes = {
+            "一般现在时": [
+                {
+                    question: "She ___ (go) to school every day. (2022年广东中考)",
+                    options: ["go", "goes", "going", "gone"],
+                    correct: "goes",
+                    explanation: "第三人称单数（she）需加s。常见错误：漏掉s，写成go。中考常考主谓一致。"
+                },
+                {
+                    question: "I ___ (not like) coffee. (2021年全国卷)",
+                    options: ["don't like", "doesn't like", "not like", "don't likes"],
+                    correct: "don't like",
+                    explanation: "否定句用don't + 动词原形。doesn't like用于第三人称单数。常见错误：写成don't likes。"
+                }
+            ],
+            "一般过去时": [
+                {
+                    question: "He ___ (write) a letter to his friend yesterday. (2023年广东中考)",
+                    options: ["write", "wrote", "writes", "writing"],
+                    correct: "wrote",
+                    explanation: "过去时需用过去式。write是不规则动词，过去式为wrote。常见错误：写成writed或writes。"
+                },
+                {
+                    question: "She didn't ___ (go) to the park. (2022年广东中考)",
+                    options: ["went", "go", "goes", "gone"],
+                    correct: "go",
+                    explanation: "didn't后必须用动词原形！常见错误：写成didn't went（重复过去式）。"
+                }
+            ],
+            "现在进行时": [
+                {
+                    question: "Look! The boy ___ (play) football in the park. (2020年广东中考)",
+                    options: ["play", "plays", "is playing", "played"],
+                    correct: "is playing",
+                    explanation: "Look!提示此刻正在发生，用现在进行时。常见错误：用一般现在时plays或过去时played。"
+                }
+            ],
+            "现在完成时": [
+                {
+                    question: "I ___ (live) here since 2018. (2021年广东中考)",
+                    options: ["live", "lived", "have lived", "will live"],
+                    correct: "have lived",
+                    explanation: "since 2018表示从过去持续到现在，用现在完成时。常见错误：用一般过去时lived。"
+                },
+                {
+                    question: "She has already ___ (finish) her work.",
+                    options: ["finish", "finishes", "finished", "finishing"],
+                    correct: "finished",
+                    explanation: "has后接过去分词。finish的过去分词是finished。常见错误：用原形finish。"
+                }
+            ],
+            "形容词比较级": [
+                {
+                    question: "This book is ___ (interesting) than that one.",
+                    options: ["interesting", "more interesting", "most interesting", "interestinger"],
+                    correct: "more interesting",
+                    explanation: "多音节词（interesting有4个音节）前加more构成比较级。常见错误：写成interestinger。"
+                }
+            ]
+        };
+
+        // ==================== 练习题数据 ====================
+        const practiceQuestions = {
+            "一般现在时": [{
+                question: "选择正确的动词形式：She ___ to school every day.",
+                options: ["go", "goes", "going", "gone"],
+                answer: "goes",
+                explanation: "第三人称单数（she）需加s，一般现在时规则。every day是标志词。"
+            }, {
+                question: "改写句子（选择正确的否定形式）：He watches TV every evening.",
+                options: [
+                    "He don't watch TV every evening.",
+                    "He doesn't watch TV every evening.",
+                    "He doesn't watches TV every evening.",
+                    "He not watch TV every evening."
+                ],
+                answer: "He doesn't watch TV every evening.",
+                explanation: "一般现在时否定句：doesn't + 动词原形（watch恢复原形，不加es）。"
+            }, {
+                question: "选择正确的疑问形式：___ they like pizza?",
+                options: ["Do", "Does", "Is", "Are"],
+                answer: "Do",
+                explanation: "they是复数主语，疑问句用Do + 主语 + 动词原形。Does用于he/she/it。"
+            }],
+            "一般过去时": [{
+                question: "He ___ a letter yesterday. 选择正确的动词形式：",
+                options: ["write", "wrote", "writes", "writing"],
+                answer: "wrote",
+                explanation: "yesterday提示用一般过去时，write的过去式是wrote（不规则变化）。"
+            }, {
+                question: "She visited her grandma. 选择正确的否定句：",
+                options: [
+                    "She didn't visited her grandma.",
+                    "She didn't visit her grandma.",
+                    "She doesn't visit her grandma.",
+                    "She not visit her grandma."
+                ],
+                answer: "She didn't visit her grandma.",
+                explanation: "一般过去时否定句用didn't + 动词原形，visited恢复为visit。"
+            }, {
+                question: "Did you ___ the movie last night? 选择正确的动词：",
+                options: ["see", "saw", "seen", "seeing"],
+                answer: "see",
+                explanation: "Did引导的疑问句后接动词原形。see-saw-seen，这里用原形see。"
+            }],
+            "现在进行时": [{
+                question: "Look! The boy ___ football. 选择正确的形式：",
+                options: ["play", "plays", "is playing", "played"],
+                answer: "is playing",
+                explanation: "Look!提示此刻正在发生，用现在进行时。The boy是第三人称单数，用is playing。"
+            }, {
+                question: "They ___ TV now. 选择正确的形式：",
+                options: ["watch", "are watching", "watched", "watching"],
+                answer: "are watching",
+                explanation: "now提示现在进行时，they搭配are，结构为are + watching。"
+            }, {
+                question: "找出正确的句子：",
+                options: [
+                    "I am go to school now.",
+                    "I going to school now.",
+                    "I am going to school now.",
+                    "I goes to school now."
+                ],
+                answer: "I am going to school now.",
+                explanation: "现在进行时结构：am + 动词-ing。go→going，I搭配am。"
+            }],
+            "现在完成时": [{
+                question: "I ___ my homework already. 选择正确的形式：",
+                options: ["finish", "finished", "have finished", "finishing"],
+                answer: "have finished",
+                explanation: "already提示现在完成时，结构为have + 过去分词。finish的过去分词是finished。"
+            }, {
+                question: "She ___ here since 2018. 选择正确的形式：",
+                options: ["lived", "has lived", "lives", "is living"],
+                answer: "has lived",
+                explanation: "since 2018表示从过去持续到现在，用现在完成时。she用has。"
+            }, {
+                question: "Have you ___ been to Beijing? 选择正确的词：",
+                options: ["ever", "yet", "since", "for"],
+                answer: "ever",
+                explanation: "Have you ever been to...? 是固定句型，意为「你曾经去过…吗？」yet用于否定句和疑问句末尾。"
+            }],
+            "形容词比较级": [{
+                question: "She is ___ than her sister. 选择正确的形式：",
+                options: ["tall", "taller", "tallest", "more tall"],
+                answer: "taller",
+                explanation: "单音节词tall加-er构成比较级。than是关键词。"
+            }, {
+                question: "This book is ___ than that one. 选择正确的形式：",
+                options: [
+                    "interesting",
+                    "more interesting",
+                    "most interesting",
+                    "interestinger"
+                ],
+                answer: "more interesting",
+                explanation: "多音节词interesting前加more构成比较级，不能加-er。"
+            }, {
+                question: "My bike is ___ than yours. (good的比较级) 选择正确的词：",
+                options: ["good", "gooder", "better", "best"],
+                answer: "better",
+                explanation: "good的比较级是不规则变化better，需特殊记忆。good→better→best。"
+            }],
+            "look after": [{
+                question: "She ___ her little sister every day. 选择正确的短语：",
+                options: ["looks for", "looks after", "looks up", "looks at"],
+                answer: "looks after",
+                explanation: "look after意为「照顾」。look for（寻找）、look up（查阅）、look at（看）。"
+            }, {
+                question: "Don't forget to ___ the plants while I'm away.",
+                options: ["look for", "look up", "look after", "look into"],
+                answer: "look after",
+                explanation: "照顾植物用look after。句意：我离开时别忘了照顾植物。"
+            }, {
+                question: "选择正确的翻译：「她照顾她的弟弟。」",
+                options: [
+                    "She looks for her brother.",
+                    "She looks after her brother.",
+                    "She looks up her brother.",
+                    "She looks at her brother."
+                ],
+                answer: "She looks after her brother.",
+                explanation: "「照顾」对应的短语是look after。其他选项意思不同。"
+            }],
+            "give up": [{
+                question: "He ___ smoking last year. 选择正确的短语：",
+                options: ["gave up", "gave in", "gave away", "gave off"],
+                answer: "gave up",
+                explanation: "give up意为「放弃、戒掉」。give in（屈服）、give away（赠送）、give off（散发）。"
+            }, {
+                question: "Don't ___ your dreams. 选择正确的短语：",
+                options: ["give up", "give in", "give away", "give out"],
+                answer: "give up",
+                explanation: "Don't give up your dreams. = 不要放弃你的梦想。"
+            }, {
+                question: "选择正确的句子：",
+                options: [
+                    "Give up it!",
+                    "Give it up!",
+                    "Give up!",
+                    "It give up!"
+                ],
+                answer: "Give it up!",
+                explanation: "give up是「动词+副词」型短语，代词需放中间：give it up ✅；give up it ❌。"
+            }],
+            "及物动词与不及物动词": [{
+                question: "判断：She sleeps. 中的sleep是___。",
+                options: ["及物动词", "不及物动词", "助动词", "情态动词"],
+                answer: "不及物动词",
+                explanation: "sleep后没有宾语，是不及物动词。不能说sleep something。"
+            }, {
+                question: "I like apples. 中的like是___。",
+                options: ["及物动词", "不及物动词", "系动词", "情态动词"],
+                answer: "及物动词",
+                explanation: "like后接宾语apples，是及物动词。"
+            }, {
+                question: "He arrived ___ the station at 8am. 选择正确的介词：",
+                options: ["at", "in", "to", "不填"],
+                answer: "at",
+                explanation: "arrive是不及物动词，接宾语需加介词：arrive at（小地点）/ arrive in（大地点）。"
+            }]
+        };
+
+        // ==================== 生成知识点内容 ====================
+        function generateKnowledgeContent(keyword) {
+            const content = document.getElementById('knowledgeContent');
+            content.innerHTML = '';
+            if (!knowledgeBase[keyword]) {
+                content.innerHTML = '<p style="text-align:center;color:#d32f2f;font-size:1.1rem;">未找到相关知识点，请检查关键词！</p>';
+                return;
+            }
+            const item = knowledgeBase[keyword];
+            const itemHTML = `
+                <div class="knowledge-item" style="border-left-color: ${item.color}">
+                    <h3>${keyword}</h3>
+                    <div class="explanation">
+                        <h4>📝 详细解释：</h4>
+                        <p>${item.explanation}</p>
+                    </div>
+                    <div class="examples">
+                        <h4>📋 实用例子：</h4>
+                        ${item.examples.map(ex => `<div class="example">${ex}</div>`).join('')}
+                    </div>
+                </div>
+            `;
+            content.innerHTML = itemHTML;
+        }
+
+        // ==================== 生成高频考点总结 ====================
+        function generateHighFrequencyContent(keyword) {
+            const content = document.getElementById('highFrequencyContent');
+            content.innerHTML = '';
+            if (!highFrequency[keyword]) {
+                content.innerHTML =
+                '<p style="text-align:center;color:#888;font-size:1rem;">暂无高频考点数据，请尝试其他关键词。</p>';
+                return;
+            }
+            const summary = highFrequency[keyword];
+            let html = `<ul>`;
+            summary.forEach(point => {
+                html += `<li>✅ ${point}</li>`;
+            });
+            html += `</ul>`;
+            content.innerHTML = `
+                <div class="high-frequency">
+                    <h3>⭐ 高频考点总结 — ${keyword}</h3>
+                    ${html}
+                </div>
+            `;
+        }
+
+        // ==================== 生成中考易错点提示 ====================
+        function generateExamMistakesContent(keyword) {
+            const content = document.getElementById('examMistakesContent');
+            content.innerHTML = '';
+            if (!examMistakes[keyword] || examMistakes[keyword].length === 0) {
+                content.innerHTML =
+                '<p style="text-align:center;color:#888;font-size:1rem;">暂无易错点数据，请尝试其他关键词。</p>';
+                return;
+            }
+            const mistakes = examMistakes[keyword];
+            let html = '';
+            mistakes.forEach((mistake, index) => {
+                html += `
+                    <div class="exam-item">
+                        <h4>🚫 中考易错点 ${index + 1}：</h4>
+                        <p><strong>题目：</strong>${mistake.question}</p>
+                        <p><strong>选项：</strong></p>
+                        <ul>${mistake.options.map(opt => `<li>${opt}</li>`).join('')}</ul>
+                        <p><strong>✅ 正确答案：</strong>${mistake.correct}</p>
+                        <p><strong>📖 解析：</strong>${mistake.explanation}</p>
+                    </div>
+                `;
+            });
+            content.innerHTML = `
+                <div class="exam-mistakes">
+                    <h3>⚠️ 中考易错点提示 — ${keyword}</h3>
+                    ${html}
+                </div>
+            `;
+        }
+
+        // ==================== 生成练习题 ====================
+        function generatePracticeContent(keyword) {
+            const content = document.getElementById('practiceContent');
+            content.innerHTML = '';
+
+            // 尝试精确匹配
+            let questions = practiceQuestions[keyword];
+
+            // 如果精确匹配不到，尝试在knowledgeBase中查找并生成通用题
+            if (!questions && knowledgeBase[keyword]) {
+                // 为该知识点生成3道通用选择题（基于示例句子）
+                const item = knowledgeBase[keyword];
+                questions = [
+                    {
+                        question: `关于"${keyword}"，以下哪个描述是正确的？`,
+                        options: [
+                            item.examples[0] || "选项A",
+                            "以上都不是",
+                            "无法判断",
+                            "需要更多上下文"
+                        ],
+                        answer: item.examples[0] || "选项A",
+                        explanation: `这是"${keyword}"的典型用法示例。请参考上方知识点详解中的例子。`
+                    },
+                    {
+                        question: `"${keyword}"最常用于哪种场景？`,
+                        options: ["日常对话", "正式写作", "数学计算", "科学实验"],
+                        answer: "日常对话",
+                        explanation: `"${keyword}"是英语中常见的表达，广泛用于日常对话和书面语中。`
+                    },
+                    {
+                        question: `选择与"${keyword}"相关的正确表达：`,
+                        options: [
+                            item.examples[1] || item.examples[0] || "选项A",
+                            "完全无关的句子",
+                            "语法错误的句子",
+                            "意思相反的句子"
+                        ],
+                        answer: item.examples[1] || item.examples[0] || "选项A",
+                        explanation: "请参考上方知识点详解中的实用例子来理解正确用法。"
+                    }
+                ];
+            }
+
+            if (!questions || questions.length === 0) {
+                content.innerHTML =
+                '<p style="text-align:center;color:#d32f2f;font-size:1.1rem;">未找到相关练习题，请尝试其他关键词！</p>';
+                return;
+            }
+
+            // 取前3道题
+            const selectedQuestions = questions.slice(0, 3);
+
+            let html = `<div class="questions">`;
+            selectedQuestions.forEach((q, index) => {
+                html += `
+                    <div class="question" data-qindex="${index}" data-answer="${q.answer.replace(/"/g, '&quot;')}">
+                        <h4>📝 题 ${index + 1}：${q.question}</h4>
+                        <div class="options">
+                            ${q.options.map((opt, optIndex) => `
+                                <div class="option" data-correct="${opt === q.answer}" data-optindex="${optIndex}" onclick="checkAnswer(this, '${q.answer.replace(/'/g, "\\'")}', ${index})">
+                                    ${String.fromCharCode(65 + optIndex)}. ${opt}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="feedback" id="feedback-${index}"></div>
+                        <button class="retry-btn" id="retry-${index}" style="display:none;" onclick="resetQuestion(${index}, '${q.answer.replace(/'/g, "\\'")}')">🔄 重新作答</button>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            content.innerHTML = html;
+        }
+
+        // ==================== 检查答案 ====================
+        function checkAnswer(element, correctAnswer, qIndex) {
+            // 找到所属的question容器
+            const questionDiv = element.closest('.question');
+            if (!questionDiv) return;
+
+            const options = questionDiv.querySelectorAll('.option');
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const retryBtn = document.getElementById(`retry-${qIndex}`);
+
+            // 如果已经作答过，不允许再次选择（除非点重做）
+            if (questionDiv.dataset.answered === 'true') return;
+
+            // 标记已作答
+            questionDiv.dataset.answered = 'true';
+
+            // 禁用所有选项
+            options.forEach(opt => opt.classList.add('disabled'));
+
+            const isCorrect = element.dataset.correct === 'true';
+
+            if (isCorrect) {
+                // 正确：高亮绿色
+                element.classList.add('correct-choice');
+                feedback.textContent = "✅ 正确！恭喜你，这道题答对了！";
+                feedback.classList.remove('error-feedback');
+                feedback.style.display = 'block';
+            } else {
+                // 错误：高亮红色，同时高亮正确答案为绿色
+                element.classList.add('wrong-choice');
+                options.forEach(opt => {
+                    if (opt.dataset.correct === 'true') {
+                        opt.classList.add('correct-choice');
+                    }
+                });
+                feedback.textContent = "❌ 错误，请再想想。正确答案是：" + correctAnswer;
+                feedback.classList.add('error-feedback');
+                feedback.style.display = 'block';
+            }
+
+            // 显示重做按钮
+            if (retryBtn) retryBtn.style.display = 'inline-block';
+        }
+
+        // ==================== 重新作答 ====================
+        function resetQuestion(qIndex, correctAnswer) {
+            const questionDiv = document.querySelector(`.question[data-qindex="${qIndex}"]`);
+            if (!questionDiv) return;
+
+            const options = questionDiv.querySelectorAll('.option');
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const retryBtn = document.getElementById(`retry-${qIndex}`);
+
+            // 清除所有样式和状态
+            options.forEach(opt => {
+                opt.classList.remove('correct-choice', 'wrong-choice', 'disabled');
+            });
+            if (feedback) {
+                feedback.style.display = 'none';
+                feedback.textContent = '';
+                feedback.classList.remove('error-feedback');
+            }
+            if (retryBtn) retryBtn.style.display = 'none';
+            questionDiv.dataset.answered = 'false';
+        }
+
+        // ==================== 搜索功能 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchBtn = document.getElementById('searchBtn');
+            const searchInput = document.getElementById('searchInput');
+            const resultsDiv = document.getElementById('results');
+
+            // 搜索按钮点击
+            searchBtn.addEventListener('click', function() {
+                const keyword = searchInput.value.trim();
+                if (keyword === '') {
+                    alert('请输入关键词！');
+                    searchInput.focus();
+                    return;
+                }
+                showResults(keyword);
+            });
+
+            // 回车搜索
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const keyword = searchInput.value.trim();
+                    if (keyword === '') {
+                        alert('请输入关键词！');
+                        return;
+                    }
+                    showResults(keyword);
+                }
+            });
+
+            // 热门标签点击
+            document.querySelectorAll('.hint-tag').forEach(tag => {
+                tag.addEventListener('click', function() {
+                    const keyword = this.dataset.keyword;
+                    searchInput.value = keyword;
+                    showResults(keyword);
+                });
+            });
+
+            // 可用关键词标签点击（无结果时显示）
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('avail-tag')) {
+                    const keyword = e.target.dataset.keyword;
+                    searchInput.value = keyword;
+                    showResults(keyword);
+                }
+            });
+
+            function showResults(keyword) {
+                // 显示结果区域
+                resultsDiv.style.display = 'block';
+                // 重新触发动画
+                resultsDiv.style.animation = 'none';
+                resultsDiv.offsetHeight; // 触发回流
+                resultsDiv.style.animation = 'fadeSlideIn 0.45s ease-out';
+
+                // 检查关键词是否存在
+                const found = knowledgeBase.hasOwnProperty(keyword);
+
+                generateKnowledgeContent(keyword);
+                generateHighFrequencyContent(keyword);
+                generateExamMistakesContent(keyword);
+                generatePracticeContent(keyword);
+
+                // 如果未找到，在知识点区域显示可用关键词
+                if (!found) {
+                    const knowledgeContent = document.getElementById('knowledgeContent');
+                    const allKeywords = Object.keys(knowledgeBase);
+                    let tagsHTML = allKeywords.map(k =>
+                        `<span class="avail-tag" data-keyword="${k}" style="display:inline-block;background:#e3f2fd;color:#2c5282;padding:6px 14px;border-radius:20px;cursor:pointer;font-size:0.9rem;border:1px solid #bbdefb;transition:all 0.2s;margin:4px;">${k}</span>`
+                    ).join('');
+                    knowledgeContent.innerHTML = `
+                        <div class="no-result">
+                            <p style="font-size:1.2rem;color:#d32f2f;">😕 未找到「${keyword}」的相关知识点</p>
+                            <p style="margin-top:8px;color:#666;">请尝试以下可用关键词：</p>
+                            <div class="available-tags" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;">
+                                ${tagsHTML}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // 平滑滚动到结果区域
+                resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    </script>
+</body>
+</html>
